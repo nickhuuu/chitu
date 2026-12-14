@@ -708,6 +708,10 @@ def responses_input_to_internal(
             raise ValueError("Each input item must be an object")
 
         item_type = item.get("type")
+        # Ignored items must not introduce a boundary between parallel calls.
+        if item_type == "reasoning":
+            continue
+
         if item_type in {"function_call", "custom_tool_call"}:
             call_id = item.get("call_id")
             name = item.get("name")
@@ -756,9 +760,6 @@ def responses_input_to_internal(
             results.append(
                 {"role": "tool", "tool_call_id": call_id, "content": output_text}
             )
-            continue
-
-        if item_type == "reasoning":
             continue
 
         if item_type == "message" or "role" in item:
