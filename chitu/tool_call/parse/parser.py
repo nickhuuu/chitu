@@ -231,6 +231,10 @@ class FunctionParser(AbstractParser):
             # back as content.
             logger.debug("dropping a tool call named %r", ctx.name)
             return
+        if not ctx.name:
+            # EOF can interrupt the leading literal before NameParser runs.
+            # Leave the uncommitted region for FallbackTriggeredParser to replay.
+            return
         delta = ctx.end_function()
         if delta is not None:
             yield delta
